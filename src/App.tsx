@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Me, Workspace } from '../shared/types'
 import { api, ApiError } from './api'
+import { track } from './analytics'
 import { useAllIssues } from './hooks/useAllIssues'
 import { IssueBoard } from './components/IssueBoard'
 import { LoginScreen, VerifyScreen } from './components/LoginScreen'
@@ -84,6 +85,7 @@ function App({ me, onMeChanged }: { me: Me; onMeChanged: () => void }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     if (!params.has('billing')) return
+    track('checkout-returned', { result: params.get('billing') ?? 'unknown' })
     window.history.replaceState(null, '', '/app')
     const t = setTimeout(onMeChanged, 2500)
     return () => clearTimeout(t)
@@ -104,10 +106,15 @@ function App({ me, onMeChanged }: { me: Me; onMeChanged: () => void }) {
   // Only fetch issues for accounts that can see the board.
   const boardWorkspaces = me.billing.hasAccess ? workspaces : null
   const { issues, loading, errors, lastRefreshed, refresh } = useAllIssues(boardWorkspaces ?? NO_WORKSPACES)
+  const manualRefresh = useCallback(() => {
+    track('board-refreshed', { workspaces: workspaces?.length ?? 0 })
+    refresh()
+  }, [refresh, workspaces?.length])
 
   if (workspaces === null) return <Loading />
 
   async function signOut() {
+    track('signed-out')
     await api.logout().catch(() => {})
     window.location.replace('/app')
   }
@@ -131,7 +138,10 @@ function App({ me, onMeChanged }: { me: Me; onMeChanged: () => void }) {
           {workspaces.length > 0 && (
             <button
               className={`ws-tab ${activeTab === ALL_TAB ? 'active' : ''}`}
-              onClick={() => setActiveTab(ALL_TAB)}
+              onClick={() => {
+                track('board-tab-selected', { tab: 'all' })
+                setActiveTab(ALL_TAB)
+              }}
               title="All active issues across every workspace"
             >
               <span className="ws-logo" />
@@ -142,7 +152,10 @@ function App({ me, onMeChanged }: { me: Me; onMeChanged: () => void }) {
             <button
               key={w.organization.id}
               className={`ws-tab ${w.organization.id === activeTab ? 'active' : ''}`}
-              onClick={() => setActiveTab(w.organization.id)}
+              onClick={() => {
+                track('board-tab-selected', { tab: 'workspace' })
+                setActiveTab(w.organization.id)
+              }}
               title="Click to view"
             >
               {w.organization.logoUrl ? (
@@ -157,7 +170,10 @@ function App({ me, onMeChanged }: { me: Me; onMeChanged: () => void }) {
 
         <button
           className={`btn btn-ghost ${showSettings ? 'active' : ''}`}
-          onClick={() => setActiveTab(SETTINGS_TAB)}
+          onClick={() => {
+            track('settings-opened')
+            setActiveTab(SETTINGS_TAB)
+          }}
         >
           Settings
         </button>
@@ -166,7 +182,13 @@ function App({ me, onMeChanged }: { me: Me; onMeChanged: () => void }) {
         </button>
       </div>
 
-      <TrialBanner me={me} onUpgrade={() => setActiveTab(SETTINGS_TAB)} />
+      <TrialBanner
+        me={me}
+        onUpgrade={() => {
+          track('trial-banner-upgrade-click', { status: me.billing.status ?? 'trial' })
+          setActiveTab(SETTINGS_TAB)
+        }}
+      />
 
       {loadError && (
         <div className="error-banner">
@@ -185,7 +207,7 @@ function App({ me, onMeChanged }: { me: Me; onMeChanged: () => void }) {
           loading={loading}
           errors={boardErrors}
           lastRefreshed={lastRefreshed}
-          onRefresh={refresh}
+          onRefresh={manualRefresh}
           showWorkspace
         />
       ) : active ? (
@@ -195,7 +217,7 @@ function App({ me, onMeChanged }: { me: Me; onMeChanged: () => void }) {
           loading={loading}
           errors={boardErrors}
           lastRefreshed={lastRefreshed}
-          onRefresh={refresh}
+          onRefresh={manualRefresh}
           showWorkspace={false}
         />
       ) : null}

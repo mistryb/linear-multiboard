@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { Me, Plan, PlanInterval, Workspace } from '../../shared/types'
 import { api } from '../api'
+import { track } from '../analytics'
 
 // Connect/disconnect Linear workspaces, and manage the subscription.
 // Doubles as onboarding when no workspace is connected yet.
@@ -24,10 +25,12 @@ export function SettingsScreen({
     setError(null)
     try {
       await api.addWorkspace(apiKey, label)
+      track('workspace-connected', { total: workspaces.length + 1 })
       setApiKey('')
       setLabel('')
       onChanged()
     } catch (err) {
+      track('workspace-connect-failed')
       setError((err as Error).message)
     } finally {
       setBusy(false)
@@ -38,6 +41,7 @@ export function SettingsScreen({
     if (!confirm(`Disconnect ${w.organization.name}? Its API key will be deleted.`)) return
     try {
       await api.removeWorkspace(w.id)
+      track('workspace-disconnected', { total: workspaces.length - 1 })
       onChanged()
     } catch (err) {
       setError((err as Error).message)
@@ -156,10 +160,12 @@ export function PlanButtons({ plans }: { plans: Plan[] }) {
 
   async function go(interval: PlanInterval) {
     setBusy(interval)
+    track('checkout-started', { plan: interval })
     setError(null)
     try {
       window.location.href = (await api.checkout(interval)).url
     } catch (err) {
+      track('checkout-failed', { plan: interval })
       setError((err as Error).message)
       setBusy(null)
     }
@@ -198,6 +204,7 @@ function PortalButton() {
   async function go() {
     setBusy(true)
     setError(null)
+    track('billing-portal-opened')
     try {
       window.location.href = (await api.portal()).url
     } catch (err) {

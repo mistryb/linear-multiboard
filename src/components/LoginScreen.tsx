@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api } from '../api'
+import { track } from '../analytics'
 
 // Passwordless sign-in: enter an email, get a one-time link.
 export function LoginScreen() {
@@ -14,8 +15,10 @@ export function LoginScreen() {
     setError(null)
     try {
       await api.requestLink(email)
+      track('sign-in-link-requested')
       setSentTo(email.trim())
     } catch (err) {
+      track('sign-in-link-failed')
       setError((err as Error).message)
     } finally {
       setBusy(false)
@@ -74,9 +77,11 @@ export function VerifyScreen({ token, onSignedIn }: { token: string; onSignedIn:
     setError(null)
     try {
       await api.verify(token)
+      track('signed-in')
       window.history.replaceState(null, '', '/app')
       onSignedIn()
     } catch (err) {
+      track('sign-in-verify-failed')
       setError((err as Error).message)
       setBusy(false)
     }

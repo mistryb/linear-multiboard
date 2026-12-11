@@ -124,6 +124,19 @@ refreshes from Linear. Boards fetch up to 200 active (non-done, non-canceled)
 issues per workspace, plus up to 10 labels per card. These page sizes are kept
 modest to stay under Linear's GraphQL complexity limit.
 
+## Analytics
+
+The hosted site uses [Umami](https://umami.is), a cookieless analytics service,
+to count page views and a few product events (for example, starting a trial,
+connecting a workspace or starting checkout). It never sends emails, API keys
+or workspace names, and it strips query strings from recorded URLs.
+
+The tracker is set to record only on `linearmultiboard.bhavikmistry.com`
+(`data-domains` in `index.html` and `app/index.html`), so **self-hosted copies
+send nothing**. To leave the script out completely, delete the Umami `<script>`
+tag from both HTML files. The app's event calls in `src/analytics.ts` do nothing
+when the script isn't loaded.
+
 ## Development
 
 ```bash

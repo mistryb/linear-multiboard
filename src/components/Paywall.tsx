@@ -1,8 +1,12 @@
 import type { Plan } from '../../shared/types'
+import { useEffect } from 'react'
 import { PlanButtons } from './SettingsScreen'
+import { track } from '../analytics'
 
 // Shown in place of the board when billing is on and the trial has lapsed.
 export function Paywall({ plans }: { plans: Plan[] }) {
+  useEffect(() => track('paywall-shown'), [])
+
   return (
     <div className="center">
       <div className="card-panel">

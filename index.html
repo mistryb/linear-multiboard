@@ -15,6 +15,14 @@
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
+  <!-- Umami analytics (cookieless). data-domains limits tracking to the hosted
+       site, so self-hosted copies send nothing; data-exclude-search keeps query
+       strings (e.g. sign-in tokens) out of recorded URLs. -->
+  <script defer src="https://cloud.umami.is/script.js"
+    data-website-id="d180b5dc-fb25-47dc-8938-aa2b39a52001"
+    data-domains="linearmultiboard.bhavikmistry.com"
+    data-exclude-search="true"></script>
+
   <style>
     :root {
       --bg: #0e0e11;
@@ -319,12 +327,12 @@
         Linear MultiBoard
       </a>
       <div class="nav-links">
-        <a class="text" href="#features">Features</a>
-        <a class="text" href="#how">How it works</a>
-        <a class="text" href="#privacy">Privacy</a>
-        <a class="text" href="#pricing">Pricing</a>
-        <a class="text" href="/app">Sign in</a>
-        <a class="btn btn-primary" href="/app">Start free trial</a>
+        <a data-umami-event="nav-link" data-umami-event-location="nav" data-umami-event-section="features" class="text" href="#features">Features</a>
+        <a data-umami-event="nav-link" data-umami-event-location="nav" data-umami-event-section="how" class="text" href="#how">How it works</a>
+        <a data-umami-event="nav-link" data-umami-event-location="nav" data-umami-event-section="privacy" class="text" href="#privacy">Privacy</a>
+        <a data-umami-event="nav-link" data-umami-event-location="nav" data-umami-event-section="pricing" class="text" href="#pricing">Pricing</a>
+        <a data-umami-event="sign-in-click" data-umami-event-location="nav" class="text" href="/app">Sign in</a>
+        <a data-umami-event="start-trial-click" data-umami-event-location="nav" class="btn btn-primary" href="/app">Start free trial</a>
       </div>
     </div>
   </nav>
@@ -341,10 +349,10 @@
         so you stop tab-hopping to see where work stands.
       </p>
       <div class="hero-cta">
-        <a class="btn btn-primary btn-lg" href="/app">Start your free trial</a>
-        <a class="btn btn-lg" href="#how">See how it works</a>
+        <a data-umami-event="start-trial-click" data-umami-event-location="hero" class="btn btn-primary btn-lg" href="/app">Start your free trial</a>
+        <a data-umami-event="see-how-it-works-click" data-umami-event-location="hero" class="btn btn-lg" href="#how">See how it works</a>
       </div>
-      <p class="hero-note">No credit card to start · Sign in with just your email · Prefer your own servers? <a href="https://github.com/mistryb/linear-multiboard#self-hosting">Self-host it</a></p>
+      <p class="hero-note">No credit card to start · Sign in with just your email · Prefer your own servers? <a data-umami-event="self-host-click" data-umami-event-location="hero" href="https://github.com/mistryb/linear-multiboard#self-hosting">Self-host it</a></p>
 
       <!-- BOARD MOCK -->
       <div class="mock-frame" role="img" aria-label="Screenshot of Linear MultiBoard showing several workspaces as Kanban columns">
@@ -499,7 +507,7 @@
             <div class="step-n">2</div>
             <div>
               <h3>Create a personal API key in each workspace</h3>
-              <p>In Linear, open <a href="https://linear.app/settings/account/security">Settings → Security &amp; access → Personal API keys</a> and create one key per workspace you want to see.</p>
+              <p>In Linear, open <a data-umami-event="linear-api-keys-click" data-umami-event-location="how-it-works" href="https://linear.app/settings/account/security">Settings → Security &amp; access → Personal API keys</a> and create one key per workspace you want to see.</p>
             </div>
           </div>
           <div class="step">
@@ -578,7 +586,7 @@
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Keys encrypted at rest</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Cancel any time</span></li>
           </ul>
-          <a class="btn btn-lg" href="/app">Start free trial</a>
+          <a data-umami-event="start-trial-click" data-umami-event-location="pricing" data-umami-event-plan="monthly" class="btn btn-lg" href="/app">Start free trial</a>
         </div>
         <div class="plan featured">
           <div class="plan-name">Annual <span class="plan-tag">2 months free</span></div>
@@ -590,7 +598,7 @@
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Keys encrypted at rest</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Cancel any time</span></li>
           </ul>
-          <a class="btn btn-primary btn-lg" href="/app">Start free trial</a>
+          <a data-umami-event="start-trial-click" data-umami-event-location="pricing" data-umami-event-plan="annual" class="btn btn-primary btn-lg" href="/app">Start free trial</a>
         </div>
         <div class="plan">
           <div class="plan-name">Self-hosted</div>
@@ -602,7 +610,7 @@
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Your servers, your database</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>MIT licensed</span></li>
           </ul>
-          <a class="btn btn-lg" href="https://github.com/mistryb/linear-multiboard#self-hosting">Self-host from GitHub</a>
+          <a data-umami-event="self-host-click" data-umami-event-location="pricing" class="btn btn-lg" href="https://github.com/mistryb/linear-multiboard#self-hosting">Self-host from GitHub</a>
         </div>
       </div>
       <p class="plans-note">Prices in USD. Taxes may apply.</p>
@@ -617,8 +625,8 @@
         <h2>See all your Linear work at once</h2>
         <p>Start a free trial — no credit card — and you're looking at every workspace side by side in minutes.</p>
         <div class="hero-cta" style="margin-top:0">
-          <a class="btn btn-primary btn-lg" href="/app">Start your free trial</a>
-          <a class="btn btn-lg" href="https://github.com/mistryb/linear-multiboard#self-hosting">
+          <a data-umami-event="start-trial-click" data-umami-event-location="final-cta" class="btn btn-primary btn-lg" href="/app">Start your free trial</a>
+          <a data-umami-event="self-host-click" data-umami-event-location="final-cta" class="btn btn-lg" href="https://github.com/mistryb/linear-multiboard#self-hosting">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.9c-2.78.62-3.37-1.22-3.37-1.22-.46-1.18-1.11-1.49-1.11-1.49-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.56 2.36 1.11 2.94.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.05 0-1.12.39-2.03 1.03-2.74-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.4 9.4 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.71 1.03 1.62 1.03 2.74 0 3.92-2.34 4.79-4.57 5.04.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
             Self-host from GitHub
           </a>
@@ -638,9 +646,9 @@
       </span>
       <span>· MIT licensed open-source project</span>
       <span class="sp"></span>
-      <a href="https://github.com/mistryb/linear-multiboard">GitHub</a>
-      <a href="https://github.com/mistryb/linear-multiboard/issues">Issues</a>
-      <a href="https://linear.app">Linear</a>
+      <a data-umami-event="github-click" data-umami-event-location="footer" href="https://github.com/mistryb/linear-multiboard">GitHub</a>
+      <a data-umami-event="github-issues-click" data-umami-event-location="footer" href="https://github.com/mistryb/linear-multiboard/issues">Issues</a>
+      <a data-umami-event="linear-click" data-umami-event-location="footer" href="https://linear.app">Linear</a>
     </div>
     <div class="wrap foot" style="margin-top:14px;font-size:12px;color:var(--text-faint)">
       Not affiliated with or endorsed by Linear. “Linear” is a trademark of Linear Orbit, Inc.
