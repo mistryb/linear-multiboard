@@ -12,3 +12,4 @@ public/linear.config.json
 data/
 *.tsbuildinfo
 build
+/.cloud-token
