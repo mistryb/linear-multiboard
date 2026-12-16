@@ -10,6 +10,7 @@ import { billingRoutes } from './billing'
 import { appRoutes } from './boards'
 import { migrate, sql } from './db'
 import { env } from './env'
+import { umamiRoutes } from './umami'
 
 const app = new Hono()
 
@@ -27,6 +28,8 @@ app.get('/healthz', async (c) => {
 
 app.route('/api/auth', authRoutes)
 app.route('/api/billing', billingRoutes)
+// Token-protected, server-to-server; must come before appRoutes' requireUser.
+app.route('/api/umami', umamiRoutes)
 app.route('/api', appRoutes)
 
 app.onError((err, c) => {
