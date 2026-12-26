@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://linearmultiboard.bhavikmistry.com"><strong>🌐 linearmultiboard.bhavikmistry.com</strong></a>
+  <a href="https://linearmultiboard.com"><strong>🌐 linearmultiboard.com</strong></a>
   &nbsp;·&nbsp;
   <a href="#self-hosting">Self-hosting</a>
   &nbsp;·&nbsp;
@@ -131,7 +131,7 @@ to count page views and a few product events (for example, starting a trial,
 connecting a workspace or starting checkout). It never sends emails, API keys
 or workspace names, and it strips query strings from recorded URLs.
 
-The tracker is set to record only on `linearmultiboard.bhavikmistry.com`
+The tracker is set to record only on `linearmultiboard.com`
 (`data-domains` in `index.html` and `app/index.html`), so **self-hosted copies
 send nothing**. To leave the script out completely, delete the Umami `<script>`
 tag from both HTML files. The app's event calls in `src/analytics.ts` do nothing
