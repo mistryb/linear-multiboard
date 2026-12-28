@@ -1,15 +1,24 @@
 import { useState, type FormEvent } from 'react'
 import { track } from '../analytics'
+import { oauthEnabled, startOAuth } from '../oauth'
 import type { Workspace } from '../types'
 import { connectWorkspace, forgetAll, isRemembered, removeWorkspace, setRemembered } from '../workspaces'
 
 // Connect/disconnect Linear workspaces. Doubles as onboarding when no
 // workspace is connected yet.
-export function SettingsScreen({ workspaces, onChanged }: { workspaces: Workspace[]; onChanged: () => void }) {
+export function SettingsScreen({
+  workspaces,
+  onChanged,
+  initialError,
+}: {
+  workspaces: Workspace[]
+  onChanged: () => void
+  initialError: string | null
+}) {
   const [apiKey, setApiKey] = useState('')
   const [label, setLabel] = useState('')
   const [remember, setRemember] = useState(isRemembered)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(initialError)
   const [busy, setBusy] = useState(false)
 
   async function add(e: FormEvent) {
@@ -30,6 +39,16 @@ export function SettingsScreen({ workspaces, onChanged }: { workspaces: Workspac
     }
   }
 
+  async function connectWithLinear() {
+    setError(null)
+    track('oauth-started', { location: 'settings' })
+    try {
+      await startOAuth()
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
+
   // Run a storage change, then sync the UI with what was actually stored.
   function change(action: () => void) {
     setError(null)
@@ -43,13 +62,13 @@ export function SettingsScreen({ workspaces, onChanged }: { workspaces: Workspac
   }
 
   function remove(w: Workspace) {
-    if (!confirm(`Disconnect ${w.organization.name}? Its API key will be removed from this browser.`)) return
+    if (!confirm(`Disconnect ${w.organization.name}? Its access will be removed from this browser.`)) return
     change(() => removeWorkspace(w.organization.id))
     track('workspace-disconnected', { total: workspaces.length - 1 })
   }
 
   function forget() {
-    if (!confirm('Remove every API key from this browser?')) return
+    if (!confirm('Disconnect every workspace and remove their keys from this browser?')) return
     change(forgetAll)
     track('keys-forgotten')
   }
@@ -59,8 +78,8 @@ export function SettingsScreen({ workspaces, onChanged }: { workspaces: Workspac
       <section className="settings-section">
         <h2>Linear workspaces</h2>
         <p className="muted">
-          Linear API keys are scoped to a single workspace, so connect one personal API key per
-          workspace. Create one in each workspace at{' '}
+          {oauthEnabled && 'Connect each workspace with Linear, or paste a personal API key instead. '}
+          API keys are scoped to a single workspace, so you need one for each. Create them at{' '}
           <a className="link" href="https://linear.app/settings/account/security" target="_blank" rel="noreferrer">
             Settings → Security &amp; access → Personal API keys
           </a>
@@ -78,7 +97,7 @@ export function SettingsScreen({ workspaces, onChanged }: { workspaces: Workspac
                 )}
                 <span>{w.organization.name}</span>
                 <span className="faint">
-                  {w.label ? `${w.label} · ` : ''}key …{w.apiKey.slice(-4)}
+                  {w.label ? `${w.label} · ` : ''}{w.apiKey ? `key …${w.apiKey.slice(-4)}` : 'connected with Linear'}
                 </span>
                 <span className="spacer" />
                 <button className="btn btn-ghost" onClick={() => remove(w)}>
@@ -89,6 +108,11 @@ export function SettingsScreen({ workspaces, onChanged }: { workspaces: Workspac
           </ul>
         )}
 
+        {oauthEnabled && (
+          <button className="btn btn-primary connect-linear" onClick={connectWithLinear}>
+            Connect with Linear
+          </button>
+        )}
         <form className="form form-row" onSubmit={add}>
           <input
             className="input"
@@ -107,8 +131,8 @@ export function SettingsScreen({ workspaces, onChanged }: { workspaces: Workspac
             value={label}
             onChange={(e) => setLabel(e.target.value)}
           />
-          <button className="btn btn-primary" type="submit" disabled={busy}>
-            {busy ? 'Connecting…' : 'Connect workspace'}
+          <button className={`btn ${oauthEnabled ? '' : 'btn-primary'}`} type="submit" disabled={busy}>
+            {busy ? 'Connecting…' : oauthEnabled ? 'Use API key' : 'Connect workspace'}
           </button>
         </form>
         {error && (
@@ -119,10 +143,11 @@ export function SettingsScreen({ workspaces, onChanged }: { workspaces: Workspac
       </section>
 
       <section className="settings-section">
-        <h2>Where your keys are kept</h2>
+        <h2>Where your access is kept</h2>
         <p className="muted">
-          Your keys and issues go straight between this browser and Linear, never through our
-          server. Keys are cleared when you close this tab, unless you ask to remember them.
+          Your keys, access tokens and issues go straight between this browser and Linear, never
+          through our server. Workspaces are forgotten when you close this tab, unless you ask to
+          remember them.
         </p>
         <label className="check">
           <input
@@ -133,11 +158,11 @@ export function SettingsScreen({ workspaces, onChanged }: { workspaces: Workspac
               change(() => setRemembered(next))
             }}
           />
-          Remember my keys on this device
+          Remember my workspaces on this device
         </label>
         {workspaces.length > 0 && (
           <button className="btn" onClick={forget}>
-            Forget all keys
+            Forget all workspaces
           </button>
         )}
       </section>

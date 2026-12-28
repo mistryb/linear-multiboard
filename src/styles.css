@@ -413,5 +413,7 @@ a { color: inherit; text-decoration: none; }
 }
 .ws-list li + li { border-top: 1px solid var(--border); }
 
+.connect-linear { margin-top: 16px; }
+.connecting { height: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .check { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; cursor: pointer; }
 .check input { margin: 0; accent-color: var(--accent); }

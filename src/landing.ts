@@ -1,14 +1,17 @@
 import { track } from './analytics'
+import { oauthEnabled, startOAuth } from './oauth'
 import type { Workspace } from './types'
 import { connectWorkspace, isRemembered, loadWorkspaces, setRemembered } from './workspaces'
 
-// The key form in the marketing page's hero (index.html). It verifies each key
-// with Linear and keeps it in this browser, where the board at /app picks it up.
+// The connect form in the marketing page's hero (index.html): "Connect with
+// Linear" if this build has an OAuth client ID, or an API key. Either way the
+// workspace is kept in this browser, where the board at /app picks it up.
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
 const form = $<HTMLFormElement>('connect-form')
 const keyInput = $<HTMLInputElement>('connect-key')
+const oauthButton = $<HTMLButtonElement>('connect-oauth')
 const submit = $<HTMLButtonElement>('connect-submit')
 const remember = $<HTMLInputElement>('connect-remember')
 const error = $('connect-error')
@@ -20,7 +23,7 @@ function item({ organization, apiKey }: Workspace): HTMLLIElement {
   const name = document.createElement('strong')
   name.textContent = organization.name
   const hint = document.createElement('span')
-  hint.textContent = `key …${apiKey.slice(-4)}`
+  hint.textContent = apiKey ? `key …${apiKey.slice(-4)}` : 'connected with Linear'
   li.append(name, hint)
   return li
 }
@@ -31,8 +34,10 @@ function render() {
   list.replaceChildren(...workspaces.map(item))
   list.hidden = openBoard.hidden = !connected
   // Once a workspace is connected, opening the board is the main action.
-  submit.textContent = connected ? 'Add workspace' : 'Connect workspace'
-  submit.classList.toggle('btn-primary', !connected)
+  oauthButton.textContent = connected ? 'Connect another workspace' : 'Connect with Linear'
+  oauthButton.classList.toggle('btn-primary', !connected)
+  submit.textContent = oauthEnabled ? 'Use API key' : connected ? 'Add workspace' : 'Connect workspace'
+  submit.classList.toggle('btn-primary', !connected && !oauthEnabled)
   remember.checked = isRemembered()
 }
 
@@ -59,6 +64,16 @@ form.addEventListener('submit', async (e) => {
   }
 })
 
+oauthButton.addEventListener('click', async () => {
+  showError(null)
+  track('oauth-started', { location: 'landing' })
+  try {
+    await startOAuth()
+  } catch (err) {
+    showError(err)
+  }
+})
+
 remember.addEventListener('change', () => {
   showError(null)
   try {
@@ -68,6 +83,8 @@ remember.addEventListener('change', () => {
   }
   render()
 })
+
+for (const el of document.querySelectorAll<HTMLElement>('[data-oauth]')) el.hidden = !oauthEnabled
 
 // Also runs when the page is restored by the back button.
 window.addEventListener('pageshow', render)

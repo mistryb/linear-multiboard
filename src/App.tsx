@@ -9,9 +9,10 @@ import { loadWorkspaces, onRememberedChange } from './workspaces'
 const ALL_TAB = 'all'
 const SETTINGS_TAB = 'settings'
 
-export function App() {
+// `connectError` is why a "Connect with Linear" the user just came back from failed.
+export function App({ connectError }: { connectError: string | null }) {
   const [workspaces, setWorkspaces] = useState(loadWorkspaces)
-  const [activeTab, setActiveTab] = useState<string>(ALL_TAB)
+  const [activeTab, setActiveTab] = useState<string>(connectError ? SETTINGS_TAB : ALL_TAB)
   const reloadWorkspaces = useCallback(() => setWorkspaces(loadWorkspaces()), [])
 
   useEffect(() => onRememberedChange(reloadWorkspaces), [reloadWorkspaces])
@@ -94,7 +95,7 @@ export function App() {
       </div>
 
       {showSettings ? (
-        <SettingsScreen workspaces={workspaces} onChanged={reloadWorkspaces} />
+        <SettingsScreen workspaces={workspaces} onChanged={reloadWorkspaces} initialError={connectError} />
       ) : (
         <IssueBoard
           title={active ? active.organization.name : 'All workspaces · active issues'}

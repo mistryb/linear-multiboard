@@ -37,8 +37,8 @@
 - Columns ordered Triage → Backlog → Todo → In Progress; cards show identifier,
   priority, labels, and assignee. Click a card to open it in Linear.
 - Read-only: nothing is ever written back to Linear.
-- No account and no database. Paste your Linear API keys and your browser talks to
-  Linear directly; keys and issues never reach the server.
+- No account and no database. Connect with Linear (or paste API keys) and your browser
+  talks to Linear directly; keys, tokens and issues never reach the server.
 
 Use it at **[linearmultiboard.com](https://linearmultiboard.com)**, or host it yourself.
 
@@ -59,22 +59,41 @@ anything beyond localhost.
 **Without Docker:** use Node 22.12+ and run `npm ci && npm run build && npm start`
 (`PORT` defaults to 3000). `GET /healthz` is a health check.
 
+### Optional: "Connect with Linear"
+
+Without any setup, people connect by pasting API keys. To offer OAuth sign-in too,
+[create an OAuth app in Linear](https://linear.app/settings/api/applications/new) with
+`https://<your host>/app` as a callback URL. Make it **Public** if people will connect
+workspaces other than the one it's created in. Then set its client ID when you build:
+
+```bash
+VITE_LINEAR_CLIENT_ID=<client id> docker compose up -d --build
+```
+
+The client secret isn't needed. OAuth only works over `https://` or on `localhost`.
+
 ## How it works
 
 ```
-browser ──(your API key per workspace)──▶ api.linear.app
+browser ──(your token or API key per workspace)──▶ api.linear.app
    ▲
    └── static files ── Node server (Hono)
 ```
 
-Linear personal API keys are scoped to a **single workspace**, so create one key per
-workspace (**Settings → Security & access → Personal API keys** in Linear; Read
-permission is enough) and paste it on the landing page or in the board's Settings.
+Each workspace is connected separately, in one of two ways:
 
-- **Keys** are kept in the tab's `sessionStorage` and cleared when it closes. Tick
-  **Remember my keys on this device** to keep them in `localStorage` instead. They
-  aren't encrypted there, so don't tick it on a shared computer. **Forget all keys**
-  in Settings removes them.
+- **Connect with Linear** uses OAuth with PKCE, asking only for the `read` scope. PKCE
+  needs no client secret, so there's no backend involved. Access tokens last 24 hours
+  and are renewed automatically; after 30 days without a visit, connect again.
+- **An API key**, created in that workspace under **Settings → Security & access →
+  Personal API keys**. Read permission is enough.
+
+What's kept, and where:
+
+- **Keys and tokens** are kept in the tab's `sessionStorage` and cleared when it closes.
+  Tick **Remember my workspaces on this device** to keep them in `localStorage` instead.
+  They aren't encrypted there, so don't tick it on a shared computer. **Forget all
+  workspaces** in Settings removes them.
 - **Issues** are only held in memory, and are fetched again on every visit.
 - A Content-Security-Policy (`server/index.ts`) limits the page to connecting to
   itself, `api.linear.app` and the analytics host.
@@ -87,7 +106,7 @@ complexity limit.
 
 The hosted site uses [Umami](https://umami.is), a cookieless analytics service,
 to count page views and a few product events (for example, connecting a workspace
-or refreshing the board). It never sends API keys, issues or workspace names, and it
+or refreshing the board). It never sends keys, tokens, issues or workspace names, and it
 strips query strings from recorded URLs.
 
 The tracker is set to record only on `linearmultiboard.com`
@@ -103,18 +122,22 @@ npm install
 npm run dev                       # Vite on http://localhost:5173
 ```
 
+To work on OAuth, put `VITE_LINEAR_CLIENT_ID` in `.env` and add
+`http://localhost:5173/app` to the app's callback URLs.
+
 The marketing page is at `/` and the app at `/app`. `npm run typecheck` checks the
 client and server; `npm run build` produces `dist/` (UI) and `build/` (server).
 
 ## Project layout
 
 ```
-index.html         marketing page with the key form, served at / (plain HTML + inline CSS)
+index.html         marketing page with the connect form, served at / (plain HTML + inline CSS)
 app/index.html     app entry, served at /app
 src/
-  landing.ts       the marketing page's key form
+  landing.ts       the marketing page's connect form
   App.tsx          workspace tabs, board, settings
-  workspaces.ts    connected workspaces and their keys, in browser storage
+  workspaces.ts    connected workspaces and their keys or tokens, in browser storage
+  oauth.ts         "Connect with Linear" (OAuth with PKCE)
   linear.ts        Linear GraphQL client
   components/      IssueBoard, IssueCard, SettingsScreen
   hooks/           useAllIssues

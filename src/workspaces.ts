@@ -1,9 +1,10 @@
 import { fetchOrganization } from './linear'
-import type { Workspace } from './types'
+import { refreshTokens } from './oauth'
+import type { OAuthTokens, Workspace } from './types'
 
-// Connected workspaces, API keys included, are stored only in this browser:
-// in sessionStorage by default (gone when the tab closes), or in localStorage
-// if the user ticks "Remember". Nothing is ever sent to our server.
+// Connected workspaces, with their API keys or OAuth tokens, are stored only in
+// this browser: in sessionStorage by default (gone when the tab closes), or in
+// localStorage if the user ticks "Remember". Nothing is ever sent to our server.
 const STORAGE_KEY = 'multiboard.workspaces'
 
 function read(storage: () => Storage): Workspace[] | null {
@@ -38,7 +39,7 @@ function save(list: Workspace[], remember: boolean): void {
     to.setItem(STORAGE_KEY, JSON.stringify(list))
     from.removeItem(STORAGE_KEY)
   } catch {
-    throw new Error('Your browser is blocking storage for this site, so the key can’t be kept. Allow it and try again.')
+    throw new Error('Your browser is blocking storage for this site, so workspaces can’t be connected. Allow it and try again.')
   }
 }
 
@@ -47,21 +48,57 @@ export function setRemembered(remember: boolean): void {
 }
 
 /** Verify a key against Linear, then keep it in this browser. */
-export async function connectWorkspace(apiKey: string, label = ''): Promise<Workspace> {
+export async function connectWorkspace(apiKey: string, label = ''): Promise<void> {
   apiKey = apiKey.trim()
   if (!/^lin_api_\w+$/.test(apiKey)) {
     throw new Error('That doesn’t look like a Linear personal API key (they start with lin_api_).')
   }
   const organization = await fetchOrganization(apiKey)
-  const workspace: Workspace = { label: label.trim() || null, apiKey, organization }
+  put({ label: label.trim() || null, apiKey, organization })
+}
 
-  // Re-adding a key for an already-connected workspace replaces the old key.
+/** Keep the workspace an OAuth sign-in gave access to. */
+export async function connectWithTokens(tokens: OAuthTokens): Promise<void> {
+  const organization = await fetchOrganization(`Bearer ${tokens.accessToken}`)
+  const label = loadWorkspaces().find((w) => w.organization.id === organization.id)?.label ?? null
+  put({ label, tokens, organization })
+}
+
+// Connecting an already-connected workspace replaces its old key or tokens.
+function put(workspace: Workspace): void {
   const list = loadWorkspaces()
-  const existing = list.findIndex((w) => w.organization.id === organization.id)
+  const existing = list.findIndex((w) => w.organization.id === workspace.organization.id)
   if (existing === -1) list.push(workspace)
   else list[existing] = workspace
   save(list, isRemembered())
-  return workspace
+}
+
+/**
+ * The Authorization header value for a workspace, renewing its OAuth token first
+ * if it's about to expire. Reads storage rather than taking the caller's copy,
+ * and holds a lock, because another tab may have just renewed the same token.
+ */
+export async function authorizationFor(organizationId: string): Promise<string> {
+  const current = () => {
+    const workspace = loadWorkspaces().find((w) => w.organization.id === organizationId)
+    if (!workspace) throw new Error('This workspace is no longer connected.')
+    return workspace
+  }
+  const fresh = (tokens: OAuthTokens) => tokens.expiresAt > Date.now() + 60_000
+
+  const { apiKey, tokens } = current()
+  if (!tokens) return apiKey ?? ''
+  if (fresh(tokens)) return `Bearer ${tokens.accessToken}`
+
+  return navigator.locks.request(`${STORAGE_KEY}.${organizationId}`, async () => {
+    const latest = current()
+    if (!latest.tokens) return latest.apiKey ?? ''
+    if (fresh(latest.tokens)) return `Bearer ${latest.tokens.accessToken}`
+    const renewed = await refreshTokens(latest.tokens.refreshToken)
+    // Unless it was disconnected while we waited.
+    if (loadWorkspaces().some((w) => w.organization.id === organizationId)) put({ ...latest, tokens: renewed })
+    return `Bearer ${renewed.accessToken}`
+  })
 }
 
 export function removeWorkspace(organizationId: string): void {
