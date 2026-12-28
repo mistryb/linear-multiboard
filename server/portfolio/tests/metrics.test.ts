@@ -103,8 +103,11 @@ test('current-only metrics answer for now and nothing else', async () => {
   assert.equal(late.key_metric.result.reason, 'no_history')
   assert.equal(late.metrics.users_total.status, 'available')
   const series = await tool('metrics_timeseries', { metric: 'paying_now' })
-  assert.equal(series.result.reason, 'no_history')
+  assert.equal(series.result.value, 1)
   assert.deepEqual(series.points, [])
+  const lateSeries = await tool('metrics_timeseries', { metric: 'paying_now', end: '2026-03-18T14:00:08Z' })
+  assert.equal(lateSeries.result.reason, 'no_history')
+  assert.deepEqual(lateSeries.points, [])
 })
 
 test('money is reported per currency ever taken', async () => {

@@ -357,7 +357,6 @@
           "properties": {
             "result": { "$ref": "#/$defs/count_value" },
             "points": {
-              "minItems": 1,
               "items": {
                 "type": "object",
                 "additionalProperties": false,
@@ -375,7 +374,6 @@
           "properties": {
             "result": { "$ref": "#/$defs/money_value" },
             "points": {
-              "minItems": 1,
               "items": {
                 "type": "object",
                 "additionalProperties": false,

@@ -80,17 +80,18 @@ export function describeMetric(metric: Metric) {
 /** The metric for the whole period, in the contract's result shape. */
 export async function readTotal(metric: Metric, period: Range, now: Date): Promise<MetricResult> {
   if ('unavailable' in metric) return { status: 'unavailable', reason: metric.unavailable, message: metric.message }
-  const missing = noHistory(metric, period, period.to, now, false)
+  const missing = noHistory(metric, period, period.to, now)
   if (missing) return missing
   return attempt(metric, async () => result(metric, (await values(metric, [period]))[0]))
 }
 
-/** The metric for the whole period, and one point per bucket. */
+/** The metric for the whole period, and one point per bucket. When only the current state is stored there are no points. */
 export async function readSeries(metric: Metric, period: Range, size: BucketSize, now: Date): Promise<{ result: MetricResult; points: Point[] }> {
   const parts = buckets(period, size)
-  const missing = 'unavailable' in metric ? null : noHistory(metric, period, parts[0].to, now, true)
+  if ('unavailable' in metric || metric.currentOnly) return { result: await readTotal(metric, period, now), points: [] }
+  const missing = noHistory(metric, period, parts[0].to, now)
   const total = missing ?? (await readTotal(metric, period, now))
-  if ('unavailable' in metric || total.status === 'unavailable') return { result: total, points: [] }
+  if (total.status === 'unavailable') return { result: total, points: [] }
 
   let points: Point[] = []
   const last = await attempt(metric, async () => {
@@ -104,11 +105,11 @@ export async function readSeries(metric: Metric, period: Range, size: BucketSize
 const result = (metric: Metric, value: Value): MetricResult => ({ status: 'available', unit: metric.unit, ...value })
 
 /** @param firstState The earliest moment a snapshot has to be known for. */
-function noHistory(metric: CountMetric | MoneyMetric, period: Range, firstState: Date, now: Date, series: boolean): Unavailable | null {
+function noHistory(metric: CountMetric | MoneyMetric, period: Range, firstState: Date, now: Date): Unavailable | null {
   const unavailable = (message: string): Unavailable => ({ status: 'unavailable', reason: 'no_history', message })
   const past = Math.floor(now.getTime() / 1000) - period.to.getTime() / 1000 > LIMITS.current_only_tolerance_seconds
-  if (metric.currentOnly && (series || past)) {
-    return unavailable('Only the current state is stored, so this can only be answered for a period that ends now, and not over time.')
+  if (metric.currentOnly && past) {
+    return unavailable('Only the current state is stored, so this can only be answered for a period that ends now.')
   }
   const needs = metric.aggregation === 'snapshot' ? firstState : period.from
   if (metric.availableFrom && needs < parseTime(metric.availableFrom, 'available_from')) {
