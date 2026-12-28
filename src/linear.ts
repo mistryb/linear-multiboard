@@ -4,15 +4,16 @@ import type { ActiveIssue, Organization, StateType } from './types'
 // CORS policy allows it), so API keys never pass through our server.
 const GRAPHQL_URL = 'https://api.linear.app/graphql'
 
-async function gql<T>(apiKey: string, query: string, variables?: unknown): Promise<T> {
+// `authorization` is the header value: a raw personal API key (NO "Bearer "
+// prefix), or "Bearer <token>" for OAuth.
+async function gql<T>(authorization: string, query: string, variables?: unknown): Promise<T> {
   let res: Response
   try {
     res = await fetch(GRAPHQL_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        // Linear personal API keys are passed raw, with NO "Bearer " prefix.
-        Authorization: apiKey,
+        Authorization: authorization,
       },
       body: JSON.stringify({ query, variables }),
       signal: AbortSignal.timeout(20_000),
@@ -22,7 +23,11 @@ async function gql<T>(apiKey: string, query: string, variables?: unknown): Promi
   }
 
   if (res.status === 401) {
-    throw new Error('This API key is invalid or has been revoked.')
+    throw new Error(
+      authorization.startsWith('Bearer ')
+        ? 'Access was revoked. Connect this workspace again in Settings.'
+        : 'This API key is invalid or has been revoked.',
+    )
   }
   const json = (await res.json().catch(() => ({}))) as { data?: T; errors?: { message: string }[] }
   if (json.errors?.length) {
@@ -32,10 +37,10 @@ async function gql<T>(apiKey: string, query: string, variables?: unknown): Promi
   return json.data
 }
 
-/** Fetch the organization an API key belongs to (used to name each workspace). */
-export async function fetchOrganization(apiKey: string): Promise<Organization> {
+/** Fetch the organization a key or token belongs to (used to name each workspace). */
+export async function fetchOrganization(authorization: string): Promise<Organization> {
   const data = await gql<{ organization: Organization }>(
-    apiKey,
+    authorization,
     `query { organization { id name urlKey logoUrl } }`,
   )
   return data.organization
@@ -70,9 +75,9 @@ interface RawActiveIssue extends Omit<RawIssue, 'state'> {
  * this. The state-type filter runs server-side; `first`/`labels` stay modest to
  * keep the query under Linear's complexity limit. Most-recently-updated first.
  */
-export async function fetchActiveIssues(apiKey: string): Promise<ActiveIssue[]> {
+export async function fetchActiveIssues(authorization: string): Promise<ActiveIssue[]> {
   const data = await gql<{ issues: { nodes: RawActiveIssue[] } }>(
-    apiKey,
+    authorization,
     `query ActiveIssues($types: [String!]!) {
       issues(
         first: 200

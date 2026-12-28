@@ -58,8 +58,16 @@ export interface BoardIssue extends ActiveIssue {
 }
 
 // A Linear workspace the user connected. Lives only in their browser (see workspaces.ts).
+// It has either an API key or OAuth tokens.
 export interface Workspace {
   label: string | null
-  apiKey: string
+  apiKey?: string
+  tokens?: OAuthTokens
   organization: Organization
+}
+
+export interface OAuthTokens {
+  accessToken: string
+  refreshToken: string
+  expiresAt: number
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchActiveIssues } from '../linear'
 import type { BoardIssue, Workspace } from '../types'
+import { authorizationFor } from '../workspaces'
 
 export interface AllIssues {
   issues: BoardIssue[]
@@ -32,14 +33,15 @@ export function useAllIssues(workspaces: Workspace[]): AllIssues {
 
     let alive = true
     setLoading(true)
-    void Promise.allSettled(workspaces.map((w) => fetchActiveIssues(w.apiKey))).then((results) => {
+    const load = async (w: Workspace) => fetchActiveIssues(await authorizationFor(w.organization.id))
+    void Promise.allSettled(workspaces.map(load)).then((results) => {
       if (!alive) return
       const fresh: BoardIssue[] = []
       const failed: string[] = []
       results.forEach((result, i) => {
         const { id, name, logoUrl } = workspaces[i].organization
         if (result.status === 'rejected') {
-          // One failing key doesn't sink the board; it's reported in `errors`.
+          // One failing workspace doesn't sink the board; it's reported in `errors`.
           failed.push(`${name}: ${(result.reason as Error).message ?? result.reason}`)
           return
         }

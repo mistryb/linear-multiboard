@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# Optional: turns on "Connect with Linear" (see README).
+ARG VITE_LINEAR_CLIENT_ID=
 RUN npm run build
 
 # ---- runtime: production deps + built output only ----

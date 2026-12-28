@@ -1,7 +1,10 @@
 # Self-host: `docker compose up -d`, then open http://localhost:3000.
 services:
   app:
-    build: .
+    build:
+      context: .
+      args:
+        VITE_LINEAR_CLIENT_ID: ${VITE_LINEAR_CLIENT_ID:-}
     restart: unless-stopped
     ports:
       - "${APP_PORT:-3000}:3000"
