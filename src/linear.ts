@@ -1,25 +1,30 @@
-import type { ActiveIssue, Organization, StateType } from '../shared/types'
+import type { ActiveIssue, Organization, StateType } from './types'
 
-// Thin GraphQL client. Runs server-side only, so API keys never reach the
-// browser and Linear's CORS policy doesn't apply.
+// Thin GraphQL client. Runs in the browser and talks to Linear directly (their
+// CORS policy allows it), so API keys never pass through our server.
 const GRAPHQL_URL = 'https://api.linear.app/graphql'
 
 async function gql<T>(apiKey: string, query: string, variables?: unknown): Promise<T> {
-  const res = await fetch(GRAPHQL_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      // Linear personal API keys are passed raw, with NO "Bearer " prefix.
-      Authorization: apiKey,
-    },
-    body: JSON.stringify({ query, variables }),
-    signal: AbortSignal.timeout(20_000),
-  })
+  let res: Response
+  try {
+    res = await fetch(GRAPHQL_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        // Linear personal API keys are passed raw, with NO "Bearer " prefix.
+        Authorization: apiKey,
+      },
+      body: JSON.stringify({ query, variables }),
+      signal: AbortSignal.timeout(20_000),
+    })
+  } catch {
+    throw new Error('Couldn’t reach Linear. Check your connection (or ad blocker) and try again.')
+  }
 
   if (res.status === 401) {
-    throw new Error('Unauthorized — this workspace API key is invalid or revoked.')
+    throw new Error('This API key is invalid or has been revoked.')
   }
-  const json = (await res.json()) as { data?: T; errors?: { message: string }[] }
+  const json = (await res.json().catch(() => ({}))) as { data?: T; errors?: { message: string }[] }
   if (json.errors?.length) {
     throw new Error(json.errors.map((e) => e.message).join('; '))
   }
