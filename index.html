@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Linear MultiBoard — All your Linear workspaces on one screen</title>
-  <meta name="description" content="View all of your Linear workspaces as Kanban boards on one screen. Read-only, open source, and ready in minutes — use the hosted app or self-host it." />
+  <meta name="description" content="View all of your Linear workspaces as Kanban boards on one screen. Free, read-only and open source. Paste your Linear API keys and it runs in your browser: no account, nothing stored on a server." />
 
   <!-- Open Graph / social -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Linear MultiBoard" />
-  <meta property="og:description" content="View all your Linear workspaces as Kanban boards on one screen. Read-only and open source." />
+  <meta property="og:description" content="View all your Linear workspaces as Kanban boards on one screen. Free, read-only, and it runs in your browser." />
   <meta property="og:image" content="/og.svg" />
   <meta name="twitter:card" content="summary_large_image" />
 
@@ -17,7 +17,7 @@
 
   <!-- Umami analytics (cookieless). data-domains limits tracking to the hosted
        site, so self-hosted copies send nothing; data-exclude-search keeps query
-       strings (e.g. sign-in tokens) out of recorded URLs. -->
+       strings out of recorded URLs. -->
   <script defer src="https://umami.shashushi.com/script.js"
     data-website-id="d180b5dc-fb25-47dc-8938-aa2b39a52001"
     data-domains="linearmultiboard.com"
@@ -119,7 +119,7 @@
 
     /* ---------- hero ---------- */
     header { position: relative; overflow: hidden; }
-    .hero { position: relative; z-index: 1; text-align: center; padding: 84px 0 40px; }
+    .hero { position: relative; z-index: 1; text-align: center; padding: 84px 24px 40px; }
     .pill {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 5px 13px; border-radius: 999px;
@@ -138,8 +138,35 @@
       font-size: clamp(16px, 2.4vw, 19px); color: var(--text-dim);
     }
     .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
-    .hero-note { margin-top: 16px; font-size: 13px; color: var(--text-faint); }
-    .hero-note a { color: var(--text-dim); text-decoration: underline; }
+
+    /* ---------- connect form ---------- */
+    [hidden] { display: none !important; }
+    .connect {
+      max-width: 560px; margin: 34px auto 0; padding: 20px;
+      text-align: left;
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .connect label[for] { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .connect-row { display: flex; gap: 10px; }
+    .connect-row input {
+      flex: 1; min-width: 0; padding: 11px 14px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      color: var(--text); font: inherit; font-size: 15px;
+    }
+    .connect-row input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .connect button { font-family: inherit; cursor: pointer; white-space: nowrap; }
+    .connect button:disabled { opacity: .6; cursor: default; }
+    .connect-check { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; color: var(--text-dim); cursor: pointer; }
+    .connect-check input { margin: 0; accent-color: var(--accent); }
+    .connect-help { margin-top: 12px; font-size: 13px; color: var(--text-dim); }
+    .connect-help a { color: #a3adff; text-decoration: underline; text-underline-offset: 2px; }
+    .connect-error { margin-top: 12px; font-size: 14px; color: #ff8f8f; }
+    .connect-list { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--border); }
+    .connect-list li { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .connect-list li::before { content: '✓'; color: #3fb950; }
+    .connect-list strong { min-width: 0; overflow-wrap: anywhere; }
+    .connect-list span { margin-left: auto; color: var(--text-dim); font-size: 13px; }
+    .connect-open { width: 100%; justify-content: center; margin-top: 16px; }
 
     /* ---------- board mock ---------- */
     .mock-frame {
@@ -267,25 +294,6 @@
     .privacy .p span { color: var(--text-dim); font-size: 13px; }
 
     /* final cta */
-    /* ---------- pricing ---------- */
-    .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
-    .plan {
-      background: var(--bg-panel); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 28px 24px;
-      display: flex; flex-direction: column;
-    }
-    .plan.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 20px 60px -30px var(--accent); }
-    .plan-name { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; }
-    .plan-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #1f3a24; color: #7ee08f; }
-    .plan-price { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; margin: 14px 0 2px; }
-    .plan-price small { font-size: 15px; font-weight: 500; color: var(--text-dim); letter-spacing: 0; }
-    .plan-sub { color: var(--text-faint); font-size: 13px; min-height: 20px; }
-    .plan ul { list-style: none; padding: 0; margin: 22px 0 26px; display: grid; gap: 10px; flex: 1; }
-    .plan li { display: flex; gap: 10px; color: var(--text-dim); font-size: 14px; }
-    .plan li svg { width: 16px; height: 16px; color: #3fb950; flex-shrink: 0; margin-top: 2px; }
-    .plan .btn { justify-content: center; }
-    .plans-note { text-align: center; color: var(--text-faint); font-size: 13px; margin-top: 22px; }
-
     .cta-card {
       text-align: center; position: relative; overflow: hidden;
       border: 1px solid var(--border); border-radius: 20px;
@@ -306,12 +314,13 @@
       .grid { grid-template-columns: 1fr; }
       .steps { grid-template-columns: 1fr; gap: 28px; }
       .privacy { grid-template-columns: repeat(2, 1fr); }
-      .plans { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
       .mock-board .mcol:nth-child(n+4) { display: none; }
       .nav-links a.text { display: none; }
     }
     @media (max-width: 520px) {
       .privacy { grid-template-columns: 1fr; }
+      .connect-row { flex-direction: column; }
+      .connect-row .btn { justify-content: center; }
       .mock-board .mcol:nth-child(n+3) { display: none; }
     }
   </style>
@@ -330,9 +339,7 @@
         <a data-umami-event="nav-link" data-umami-event-location="nav" data-umami-event-section="features" class="text" href="#features">Features</a>
         <a data-umami-event="nav-link" data-umami-event-location="nav" data-umami-event-section="how" class="text" href="#how">How it works</a>
         <a data-umami-event="nav-link" data-umami-event-location="nav" data-umami-event-section="privacy" class="text" href="#privacy">Privacy</a>
-        <a data-umami-event="nav-link" data-umami-event-location="nav" data-umami-event-section="pricing" class="text" href="#pricing">Pricing</a>
-        <a data-umami-event="sign-in-click" data-umami-event-location="nav" class="text" href="/app">Sign in</a>
-        <a data-umami-event="start-trial-click" data-umami-event-location="nav" class="btn btn-primary" href="/app">Start free trial</a>
+        <a data-umami-event="open-board-click" data-umami-event-location="nav" class="btn btn-primary" href="/app">Open board</a>
       </div>
     </div>
   </nav>
@@ -341,18 +348,29 @@
   <header id="top">
     <div class="glow"></div>
     <div class="wrap hero">
-      <span class="pill"><span class="dot"></span> Open source · Read-only · Hosted or self-hosted</span>
+      <span class="pill"><span class="dot"></span> Free · Open source · Runs in your browser</span>
       <h1>All your Linear workspaces,<br><span class="grad">on one screen.</span></h1>
       <p class="sub">
-        Linear scopes everything to a single workspace. Linear MultiBoard resolves a personal
-        API key from <em>each</em> of your workspaces and renders them as Kanban boards side by side —
-        so you stop tab-hopping to see where work stands.
+        Linear scopes everything to a single workspace. Paste an API key from <em>each</em> of yours
+        and see them together as Kanban boards, so you stop tab-hopping to see where work stands.
       </p>
-      <div class="hero-cta">
-        <a data-umami-event="start-trial-click" data-umami-event-location="hero" class="btn btn-primary btn-lg" href="/app">Start your free trial</a>
-        <a data-umami-event="see-how-it-works-click" data-umami-event-location="hero" class="btn btn-lg" href="#how">See how it works</a>
-      </div>
-      <p class="hero-note">No credit card to start · Sign in with just your email · Prefer your own servers? <a data-umami-event="self-host-click" data-umami-event-location="hero" href="https://github.com/mistryb/linear-multiboard#self-hosting">Self-host it</a></p>
+
+      <form id="connect-form" class="connect" method="post">
+        <label for="connect-key">Your Linear API key</label>
+        <div class="connect-row">
+          <!-- No name attribute: the key must never be submitted to this site. -->
+          <input id="connect-key" type="password" required autocomplete="off" spellcheck="false" placeholder="lin_api_…" />
+          <button id="connect-submit" class="btn btn-primary" type="submit">Connect workspace</button>
+        </div>
+        <p id="connect-error" class="connect-error" role="alert" hidden></p>
+        <label class="connect-check"><input id="connect-remember" type="checkbox" /> Remember my keys on this device</label>
+        <p class="connect-help">
+          <a data-umami-event="linear-api-keys-click" data-umami-event-location="hero" href="https://linear.app/settings/account/security" target="_blank" rel="noreferrer">Create a key in Linear</a>
+          with Read permission, one per workspace. It goes straight from your browser to Linear, never through our server.
+        </p>
+        <ul id="connect-list" class="connect-list" aria-label="Connected workspaces" hidden></ul>
+        <a id="connect-open" data-umami-event="open-board-click" data-umami-event-location="hero" class="btn btn-primary btn-lg connect-open" href="/app" hidden>Open your board</a>
+      </form>
 
       <!-- BOARD MOCK -->
       <div class="mock-frame" role="img" aria-label="Screenshot of Linear MultiBoard showing several workspaces as Kanban columns">
@@ -422,20 +440,6 @@
               <div class="mmeta"><span class="mav" style="background:#e0645e">SL</span></div>
             </div>
           </div>
-          <!-- Done -->
-          <div class="mcol">
-            <div class="mcol-head"><span class="sd" style="background:#3fb950"></span> Done <span class="ct">2</span></div>
-            <div class="mcard">
-              <div class="mcard-top"><span class="mws"><span class="d" style="background:#3fb950"></span>Studio</span><span class="mid">STU-80</span></div>
-              <div class="mtitle">Ship v2 landing page</div>
-              <div class="mmeta"><span class="mchip" style="background:rgba(63,185,80,.15);color:#7ee38a"><span class="ld" style="background:#3fb950"></span>done</span></div>
-            </div>
-            <div class="mcard">
-              <div class="mcard-top"><span class="mws"><span class="d" style="background:#d99a3f"></span>Side Project</span><span class="mid">SID-4</span></div>
-              <div class="mtitle">Set up CI pipeline</div>
-              <div class="mmeta"><span class="mav" style="background:#d99a3f">AM</span></div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -458,7 +462,7 @@
         <div class="feat">
           <div class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg></div>
           <h3>Familiar Linear-style board</h3>
-          <p>Columns ordered Triage → Backlog → Todo → In&nbsp;Progress → Done. Cards show identifier, priority, labels, and assignee — exactly where you expect them.</p>
+          <p>Columns ordered Triage → Backlog → Todo → In&nbsp;Progress. Cards show identifier, priority, labels, and assignee — exactly where you expect them.</p>
         </div>
         <div class="feat">
           <div class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div>
@@ -472,13 +476,13 @@
         </div>
         <div class="feat">
           <div class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-          <h3>Keys encrypted at rest</h3>
-          <p>Workspace API keys are encrypted with AES-256 and only ever used server-side — they're never sent back to your browser.</p>
+          <h3>Keys stay in your browser</h3>
+          <p>There's no account and no database. Your browser talks to Linear directly, so your keys and issues never reach our server.</p>
         </div>
         <div class="feat">
           <div class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.2-8.5"/><path d="M21 3v6h-6"/></svg></div>
           <h3>Fresh on demand</h3>
-          <p>Your last board loads instantly, then refreshes from Linear. Hit <strong>Refresh</strong> any time, and add or remove workspaces from Settings.</p>
+          <p>Every visit loads your issues live from Linear. Hit <strong>Refresh</strong> any time, and add or remove workspaces from Settings.</p>
         </div>
       </div>
     </div>
@@ -492,29 +496,29 @@
       <div class="sec-head">
         <span class="eyebrow">Setup in three steps</span>
         <h2>Running in about two minutes</h2>
-        <p>Sign in with your email, paste a key per workspace, and you're done.</p>
+        <p>No sign-up. Paste a key per workspace and you're done.</p>
       </div>
       <div class="steps">
         <div>
           <div class="step">
             <div class="step-n">1</div>
             <div>
-              <h3>Sign in with your email</h3>
-              <p>No password — we email you a one-time sign-in link.</p>
+              <h3>Create a personal API key in each workspace</h3>
+              <p>In Linear, open <a data-umami-event="linear-api-keys-click" data-umami-event-location="how-it-works" href="https://linear.app/settings/account/security" target="_blank" rel="noreferrer">Settings → Security &amp; access → Personal API keys</a>. Read permission is all it needs.</p>
             </div>
           </div>
           <div class="step">
             <div class="step-n">2</div>
             <div>
-              <h3>Create a personal API key in each workspace</h3>
-              <p>In Linear, open <a data-umami-event="linear-api-keys-click" data-umami-event-location="how-it-works" href="https://linear.app/settings/account/security">Settings → Security &amp; access → Personal API keys</a> and create one key per workspace you want to see.</p>
+              <h3>Paste them here</h3>
+              <p>Each key resolves to its workspace. Keys are cleared when you close the tab, unless you choose to remember them on your device.</p>
             </div>
           </div>
           <div class="step">
             <div class="step-n">3</div>
             <div>
-              <h3>Connect them in Settings</h3>
-              <p>Paste each key into MultiBoard. Each one resolves to its workspace and appears as its own tab, plus a combined All&nbsp;Issues board.</p>
+              <h3>Open your board</h3>
+              <p>Every workspace gets its own tab, plus a combined All&nbsp;Issues board.</p>
             </div>
           </div>
         </div>
@@ -540,18 +544,18 @@
       <div class="sec-head">
         <span class="eyebrow">Privacy by design</span>
         <h2>Your data stays yours</h2>
-        <p>MultiBoard only reads what it needs to draw your board, and you can self-host the whole thing if you'd rather it never leaves your servers.</p>
+        <p>MultiBoard is a static page. Your browser asks Linear for your issues and draws the board itself.</p>
       </div>
       <div class="privacy">
         <div class="p">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
-          <strong>No passwords</strong>
-          <span>Sign in with a one-time email link. No third-party login.</span>
+          <strong>No account</strong>
+          <span>No sign-up, no email, no payment. Just paste a key.</span>
         </div>
         <div class="p">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
-          <strong>Encrypted keys</strong>
-          <span>API keys are encrypted at rest and never sent to the browser.</span>
+          <strong>Nothing stored</strong>
+          <span>We have no database. Keys stay in your browser, issues only in memory.</span>
         </div>
         <div class="p">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
@@ -567,65 +571,15 @@
     </div>
   </section>
 
-  <!-- PRICING -->
-  <section id="pricing">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow">Pricing</span>
-        <h2>One plan. Every workspace.</h2>
-        <p>Try it free for 14 days — no credit card. Then pick monthly or save with annual.</p>
-      </div>
-      <div class="plans">
-        <div class="plan">
-          <div class="plan-name">Monthly</div>
-          <div class="plan-price">$5<small> / month</small></div>
-          <div class="plan-sub">Billed monthly</div>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Unlimited Linear workspaces</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Combined All Issues board</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Keys encrypted at rest</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Cancel any time</span></li>
-          </ul>
-          <a data-umami-event="start-trial-click" data-umami-event-location="pricing" data-umami-event-plan="monthly" class="btn btn-lg" href="/app">Start free trial</a>
-        </div>
-        <div class="plan featured">
-          <div class="plan-name">Annual <span class="plan-tag">2 months free</span></div>
-          <div class="plan-price">$50<small> / year</small></div>
-          <div class="plan-sub">Works out to about $4.17 / month</div>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Unlimited Linear workspaces</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Combined All Issues board</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Keys encrypted at rest</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Cancel any time</span></li>
-          </ul>
-          <a data-umami-event="start-trial-click" data-umami-event-location="pricing" data-umami-event-plan="annual" class="btn btn-primary btn-lg" href="/app">Start free trial</a>
-        </div>
-        <div class="plan">
-          <div class="plan-name">Self-hosted</div>
-          <div class="plan-price">Free</div>
-          <div class="plan-sub">Run it on your own infrastructure</div>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Everything in the hosted app</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>One <code>docker compose up</code></span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>Your servers, your database</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg><span>MIT licensed</span></li>
-          </ul>
-          <a data-umami-event="self-host-click" data-umami-event-location="pricing" class="btn btn-lg" href="https://github.com/mistryb/linear-multiboard#self-hosting">Self-host from GitHub</a>
-        </div>
-      </div>
-      <p class="plans-note">Prices in USD. Taxes may apply.</p>
-    </div>
-  </section>
-
   <!-- FINAL CTA -->
   <section>
     <div class="wrap">
       <div class="cta-card">
         <div class="glow" style="top:-200px"></div>
         <h2>See all your Linear work at once</h2>
-        <p>Start a free trial — no credit card — and you're looking at every workspace side by side in minutes.</p>
+        <p>Free, no account. Paste your keys and you're looking at every workspace side by side in minutes.</p>
         <div class="hero-cta" style="margin-top:0">
-          <a data-umami-event="start-trial-click" data-umami-event-location="final-cta" class="btn btn-primary btn-lg" href="/app">Start your free trial</a>
+          <a data-umami-event="connect-cta-click" data-umami-event-location="final-cta" class="btn btn-primary btn-lg" href="#top">Paste your API key</a>
           <a data-umami-event="self-host-click" data-umami-event-location="final-cta" class="btn btn-lg" href="https://github.com/mistryb/linear-multiboard#self-hosting">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.9c-2.78.62-3.37-1.22-3.37-1.22-.46-1.18-1.11-1.49-1.11-1.49-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.56 2.36 1.11 2.94.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.05 0-1.12.39-2.03 1.03-2.74-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.4 9.4 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.71 1.03 1.62 1.03 2.74 0 3.92-2.34 4.79-4.57 5.04.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
             Self-host from GitHub
@@ -654,5 +608,6 @@
       Not affiliated with or endorsed by Linear. “Linear” is a trademark of Linear Orbit, Inc.
     </div>
   </footer>
+  <script type="module" src="/src/landing.ts"></script>
 </body>
 </html>

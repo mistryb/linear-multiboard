@@ -3,11 +3,10 @@ import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 
 // Two pages: the marketing site at / (index.html) and the app, a single-page
-// app, at /app (app/index.html). In dev, Vite serves both and proxies /api to
-// the Node server (`npm run dev:server`). In production the Node server serves
-// the built dist/ itself, so there's a single origin and no proxy.
+// app, at /app (app/index.html). In production a small Node server serves the
+// built dist/ (see server/index.ts).
 
-// Dev only: send client-side app routes like /app/auth/verify to the app's HTML.
+// Dev only: send /app and anything under it to the app's HTML.
 function appRoutesFallback(): Plugin {
   return {
     name: 'app-routes-fallback',
@@ -35,10 +34,5 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: {
-      '/api': {
-        target: `http://localhost:${process.env.PORT ?? 3000}`,
-      },
-    },
   },
 })

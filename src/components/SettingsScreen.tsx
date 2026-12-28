@@ -1,21 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import type { Me, Plan, PlanInterval, Workspace } from '../../shared/types'
-import { api } from '../api'
 import { track } from '../analytics'
+import type { Workspace } from '../types'
+import { connectWorkspace, forgetAll, isRemembered, removeWorkspace, setRemembered } from '../workspaces'
 
-// Connect/disconnect Linear workspaces, and manage the subscription.
-// Doubles as onboarding when no workspace is connected yet.
-export function SettingsScreen({
-  me,
-  workspaces,
-  onChanged,
-}: {
-  me: Me
-  workspaces: Workspace[]
-  onChanged: () => void
-}) {
+// Connect/disconnect Linear workspaces. Doubles as onboarding when no
+// workspace is connected yet.
+export function SettingsScreen({ workspaces, onChanged }: { workspaces: Workspace[]; onChanged: () => void }) {
   const [apiKey, setApiKey] = useState('')
   const [label, setLabel] = useState('')
+  const [remember, setRemember] = useState(isRemembered)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -24,28 +17,41 @@ export function SettingsScreen({
     setBusy(true)
     setError(null)
     try {
-      await api.addWorkspace(apiKey, label)
-      track('workspace-connected', { total: workspaces.length + 1 })
+      await connectWorkspace(apiKey, label)
+      track('workspace-connected', { location: 'settings' })
       setApiKey('')
       setLabel('')
       onChanged()
     } catch (err) {
-      track('workspace-connect-failed')
+      track('workspace-connect-failed', { location: 'settings' })
       setError((err as Error).message)
     } finally {
       setBusy(false)
     }
   }
 
-  async function remove(w: Workspace) {
-    if (!confirm(`Disconnect ${w.organization.name}? Its API key will be deleted.`)) return
+  // Run a storage change, then sync the UI with what was actually stored.
+  function change(action: () => void) {
+    setError(null)
     try {
-      await api.removeWorkspace(w.id)
-      track('workspace-disconnected', { total: workspaces.length - 1 })
-      onChanged()
+      action()
     } catch (err) {
       setError((err as Error).message)
     }
+    setRemember(isRemembered())
+    onChanged()
+  }
+
+  function remove(w: Workspace) {
+    if (!confirm(`Disconnect ${w.organization.name}? Its API key will be removed from this browser.`)) return
+    change(() => removeWorkspace(w.organization.id))
+    track('workspace-disconnected', { total: workspaces.length - 1 })
+  }
+
+  function forget() {
+    if (!confirm('Remove every API key from this browser?')) return
+    change(forgetAll)
+    track('keys-forgotten')
   }
 
   return (
@@ -58,13 +64,13 @@ export function SettingsScreen({
           <a className="link" href="https://linear.app/settings/account/security" target="_blank" rel="noreferrer">
             Settings → Security &amp; access → Personal API keys
           </a>
-          . Keys are encrypted at rest and only used to read issues.
+          . Read permission is all it needs.
         </p>
 
         {workspaces.length > 0 && (
           <ul className="ws-list">
             {workspaces.map((w) => (
-              <li key={w.id}>
+              <li key={w.organization.id}>
                 {w.organization.logoUrl ? (
                   <img className="ws-logo" src={w.organization.logoUrl} alt="" />
                 ) : (
@@ -72,7 +78,7 @@ export function SettingsScreen({
                 )}
                 <span>{w.organization.name}</span>
                 <span className="faint">
-                  {w.label ? `${w.label} · ` : ''}key …{w.keyHint}
+                  {w.label ? `${w.label} · ` : ''}key …{w.apiKey.slice(-4)}
                 </span>
                 <span className="spacer" />
                 <button className="btn btn-ghost" onClick={() => remove(w)}>
@@ -89,12 +95,14 @@ export function SettingsScreen({
             type="password"
             required
             autoComplete="off"
+            aria-label="Linear API key"
             placeholder="lin_api_…"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
           />
           <input
             className="input input-narrow"
+            aria-label="Label"
             placeholder="Label (optional)"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
@@ -103,122 +111,36 @@ export function SettingsScreen({
             {busy ? 'Connecting…' : 'Connect workspace'}
           </button>
         </form>
-        {error && <p className="form-error">{error}</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
       </section>
-
-      {me.billing.enabled && (
-        <section className="settings-section">
-          <h2>Subscription</h2>
-          <BillingSummary me={me} />
-        </section>
-      )}
 
       <section className="settings-section">
-        <h2>Account</h2>
-        <p className="muted">Signed in as {me.email}</p>
+        <h2>Where your keys are kept</h2>
+        <p className="muted">
+          Your keys and issues go straight between this browser and Linear, never through our
+          server. Keys are cleared when you close this tab, unless you ask to remember them.
+        </p>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(e) => {
+              const next = e.target.checked
+              change(() => setRemembered(next))
+            }}
+          />
+          Remember my keys on this device
+        </label>
+        {workspaces.length > 0 && (
+          <button className="btn" onClick={forget}>
+            Forget all keys
+          </button>
+        )}
       </section>
     </div>
-  )
-}
-
-function BillingSummary({ me }: { me: Me }) {
-  const { status, trialEndsAt, hasAccess } = me.billing
-  const subscribed = status && status !== 'canceled' && status !== 'incomplete_expired'
-  const trialEnd = trialEndsAt ? new Date(trialEndsAt) : null
-  const inTrial = !!trialEnd && trialEnd.getTime() > Date.now()
-
-  return (
-    <>
-      <p className="muted">
-        {subscribed
-          ? `Status: ${status}.`
-          : inTrial
-            ? `Free trial — ends ${trialEnd!.toLocaleDateString()}.`
-            : hasAccess
-              ? 'Active.'
-              : 'Your trial has ended.'}
-      </p>
-      {subscribed ? <PortalButton /> : <PlanButtons plans={me.billing.plans} />}
-    </>
-  )
-}
-
-function formatPrice({ amount, currency, interval }: Plan): string {
-  const money = new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: amount % 100 === 0 ? 0 : 2,
-  }).format(amount / 100)
-  return `${money} / ${interval}`
-}
-
-// One Subscribe button per plan; the annual one shows its saving over monthly.
-export function PlanButtons({ plans }: { plans: Plan[] }) {
-  const [busy, setBusy] = useState<PlanInterval | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const monthly = plans.find((p) => p.interval === 'month')
-
-  async function go(interval: PlanInterval) {
-    setBusy(interval)
-    track('checkout-started', { plan: interval })
-    setError(null)
-    try {
-      window.location.href = (await api.checkout(interval)).url
-    } catch (err) {
-      track('checkout-failed', { plan: interval })
-      setError((err as Error).message)
-      setBusy(null)
-    }
-  }
-
-  return (
-    <>
-      <div className="plan-buttons">
-        {plans.map((plan) => {
-          const saving =
-            plan.interval === 'year' && monthly
-              ? Math.round((1 - plan.amount / (monthly.amount * 12)) * 100)
-              : 0
-          return (
-            <button
-              key={plan.interval}
-              className={`btn ${plan.interval === 'month' ? 'btn-primary' : ''}`}
-              onClick={() => go(plan.interval)}
-              disabled={busy !== null}
-            >
-              {busy === plan.interval ? 'Redirecting…' : `Subscribe · ${formatPrice(plan)}`}
-              {saving > 0 && busy !== plan.interval && <span className="save-pill">Save {saving}%</span>}
-            </button>
-          )
-        })}
-      </div>
-      {error && <p className="form-error">{error}</p>}
-    </>
-  )
-}
-
-function PortalButton() {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function go() {
-    setBusy(true)
-    setError(null)
-    track('billing-portal-opened')
-    try {
-      window.location.href = (await api.portal()).url
-    } catch (err) {
-      setError((err as Error).message)
-      setBusy(false)
-    }
-  }
-
-  return (
-    <>
-      <button className="btn btn-primary" onClick={go} disabled={busy}>
-        {busy ? 'Redirecting…' : 'Manage billing'}
-      </button>
-      {error && <p className="form-error">{error}</p>}
-    </>
   )
 }

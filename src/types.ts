@@ -1,5 +1,3 @@
-// Types shared by the server (server/) and the browser app (src/).
-
 // ---- Linear API shapes (only the fields this app reads) ----
 
 export interface Organization {
@@ -59,45 +57,9 @@ export interface BoardIssue extends ActiveIssue {
   workspaceLogoUrl: string | null
 }
 
-// ---- App API shapes ----
-
-// A Linear workspace connected to an account. The API key never leaves the
-// server; the browser only sees which org it unlocked.
+// A Linear workspace the user connected. Lives only in their browser (see workspaces.ts).
 export interface Workspace {
-  id: string
   label: string | null
-  keyHint: string
+  apiKey: string
   organization: Organization
-}
-
-export type PlanInterval = 'month' | 'year'
-
-export interface Plan {
-  interval: PlanInterval
-  // Smallest currency unit (cents), as Stripe reports it.
-  amount: number
-  currency: string
-}
-
-export interface Billing {
-  // False on self-hosted installs without Stripe configured — everything is unlocked.
-  enabled: boolean
-  // Whether the account can use the board right now (subscribed, trialing, or billing off).
-  hasAccess: boolean
-  status: string | null
-  trialEndsAt: string | null
-  // Prices offered at checkout (empty when billing is off).
-  plans: Plan[]
-}
-
-export interface Me {
-  email: string
-  billing: Billing
-}
-
-export interface IssuesPayload {
-  // null from a refresh where every workspace failed — keep showing what you have.
-  issues: BoardIssue[] | null
-  errors: string[]
-  refreshedAt: number | null
 }
