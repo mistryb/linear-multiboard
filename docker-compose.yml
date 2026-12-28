@@ -5,6 +5,8 @@ services:
       context: .
       args:
         VITE_LINEAR_CLIENT_ID: ${VITE_LINEAR_CLIENT_ID:-}
+    environment:
+      PORTFOLIO_MCP_TOKEN: ${PORTFOLIO_MCP_TOKEN:-}
     restart: unless-stopped
     ports:
       - "${APP_PORT:-3000}:3000"

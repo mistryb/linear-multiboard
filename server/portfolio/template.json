@@ -1,0 +1,21 @@
+{
+  "template": "portfolio-mcp/hono",
+  "version": "1.0.1",
+  "files": {
+    "server/portfolio/contract.ts": "ffcfd4cfa1ceb8d80bb1e3016e8713ea94228860c5b1e895f91801d1da32994e",
+    "server/portfolio/definition.ts": "26a4c5882468123859cb0c5aa697bfb410ae126b18163ecc6516d6d3259cfd86",
+    "server/portfolio/error.ts": "602a180ce68bd89522e4a6fd0c6c1e40d12c9f92c956ca3fa619e22e792c94b6",
+    "server/portfolio/input.ts": "6e4e88b1e0d1a587be1dd41eb059974acb48ae0ab8a4c173d05f86830a2d0b4c",
+    "server/portfolio/mask.ts": "1a0d90274360d9e0f4bb68a8a42ec0efd58aeed8ded154455c2da5052b29f9fd",
+    "server/portfolio/metrics.ts": "91b4441b3abe2a2a3eda7b13641567b5dd695e6004a123c25e56e03e5649c27f",
+    "server/portfolio/records.ts": "e203e773a2c3dfb4ce363d6c2657164c0d3bce835fb056a6b888d99610c7de34",
+    "server/portfolio/server.ts": "ec3ba312df041243fc61d5f253088a98cfc8c79fbbb5680a57a9cc3a2b9186bd",
+    "server/portfolio/tests/example.ts": "649c6163a860f4f9f06ca06d2bcc0bb3e2807a00a6d2c8a02d1cd699f17b5991",
+    "server/portfolio/tests/metrics.test.ts": "a32fce3b01e9c0106096ae408af1a9a95615e2d4a0f67f82450c9052fd5f094f",
+    "server/portfolio/tests/protocol.test.ts": "463e6b80f5360f68333d1e9ae1e8f2f55fb767beab0e2c7f79a6960738b79ba7",
+    "server/portfolio/tests/records.test.ts": "8cb4225395fba8007b6929aa4a9d76e1f98829a1bb9d62ddc4b6c61ad601650e",
+    "server/portfolio/tests/support.ts": "23a673caa1583f49c1f10033a64cf9552dc8c611ed286742f97a7d6109a1255b",
+    "server/portfolio/time.ts": "94a4bdcb3fcc5c5aac08f2ea7623e57df891dcfbde90274b2fb374b884d01e93",
+    "server/portfolio/contract.v1.schema.json": "86fbe88b53501ead975de67b37152ca945ac098d9851c556904bccba6fe72ec6"
+  }
+}
