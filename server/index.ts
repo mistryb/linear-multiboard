@@ -3,10 +3,12 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono } from 'hono'
 import { secureHeaders } from 'hono/secure-headers'
 import { readFile } from 'node:fs/promises'
+import { definition } from './portfolio/app'
+import { portfolio } from './portfolio/server'
 
 // Serves the built UI (dist/): the landing page at / and the app (a single-page
-// app) under /app. There is no API and no storage: the browser talks to Linear
-// directly, so users' keys and issues never reach this server.
+// app) under /app. There is no storage, and no API that the pages use: the browser
+// talks to Linear directly, so users' keys and issues never reach this server.
 const PORT = Number(process.env.PORT || 3000)
 const STATIC_ROOT = process.env.STATIC_ROOT ?? './dist'
 const UMAMI = 'https://umami.shashushi.com'
@@ -34,6 +36,10 @@ app.use(
 )
 
 app.get('/healthz', (c) => c.text('ok'))
+
+// Optional, for whoever runs the server. Answers 401 unless PORTFOLIO_MCP_TOKEN is set.
+// Before the static files and the redirect below, or those would answer instead.
+app.route('/mcp/portfolio', portfolio(definition))
 
 app.use('/*', serveStatic({ root: STATIC_ROOT }))
 app.get('*', async (c) => {

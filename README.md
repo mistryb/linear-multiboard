@@ -59,6 +59,8 @@ anything beyond localhost.
 **Without Docker:** use Node 22.12+ and run `npm ci && npm run build && npm start`
 (`PORT` defaults to 3000). `GET /healthz` is a health check.
 
+`PORTFOLIO_MCP_TOKEN` (optional, 32+ characters) turns on `/mcp/portfolio`, a read-only MCP endpoint for the operator's own metrics.
+
 ### Optional: "Connect with Linear"
 
 Without any setup, people connect by pasting API keys. To offer OAuth sign-in too,
@@ -126,7 +128,8 @@ To work on OAuth, put `VITE_LINEAR_CLIENT_ID` in `.env` and add
 `http://localhost:5173/app` to the app's callback URLs.
 
 The marketing page is at `/` and the app at `/app`. `npm run typecheck` checks the
-client and server; `npm run build` produces `dist/` (UI) and `build/` (server).
+client and server; `npm test` runs the server's tests; `npm run build` produces `dist/`
+(UI) and `build/` (server).
 
 ## Project layout
 
@@ -142,6 +145,7 @@ src/
   components/      IssueBoard, IssueCard, SettingsScreen
   hooks/           useAllIssues
 server/index.ts    static file server and security headers
+server/portfolio/  the optional MCP endpoint
 public/            favicon + social image shared by both pages
 Dockerfile, docker-compose.yml
 ```
