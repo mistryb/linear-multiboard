@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
@@ -20,6 +20,9 @@ before(async () => {
   await mkdir(join(root, 'app'))
   await writeFile(join(root, 'index.html'), PAGE)
   await writeFile(join(root, 'app/index.html'), PAGE)
+  // The real files, as the build copies them from public/ into dist/.
+  await copyFile('public/robots.txt', join(root, 'robots.txt'))
+  await copyFile('public/sitemap.xml', join(root, 'sitemap.xml'))
 })
 after(() => rm(root, { recursive: true, force: true }))
 
@@ -80,9 +83,26 @@ for (const token of [undefined, '', TOKEN]) {
         assert.equal(response.headers.get('Content-Security-Policy'), CSP)
       }
       assert.equal(await (await get('/healthz')).text(), 'ok')
-      const unknown = await get('/nothing-here')
-      assert.equal(unknown.status, 302)
-      assert.equal(unknown.headers.get('Location'), '/')
+      for (const path of ['/nothing-here', '/robots.txt.bak', '/apps']) {
+        const unknown = await get(path)
+        assert.equal(unknown.status, 404, path)
+        assert.equal(unknown.headers.get('Location'), null)
+      }
+    })
+
+    test('robots.txt and sitemap.xml are served for crawlers', async () => {
+      const robots = await get('/robots.txt')
+      assert.equal(robots.status, 200)
+      assert.match(robots.headers.get('Content-Type') ?? '', /^text\/plain/)
+      const rules = await robots.text()
+      assert.match(rules, /^User-agent: \*$/m)
+      assert.doesNotMatch(rules, /^Disallow: \/\s*$/m)
+      assert.match(rules, /^Sitemap: https:\/\/linearmultiboard\.com\/sitemap\.xml$/m)
+
+      const sitemap = await get('/sitemap.xml')
+      assert.equal(sitemap.status, 200)
+      assert.match(sitemap.headers.get('Content-Type') ?? '', /xml/)
+      assert.match(await sitemap.text(), /<loc>https:\/\/linearmultiboard\.com\/<\/loc>/)
     })
   })
 }

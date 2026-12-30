@@ -38,13 +38,15 @@ app.use(
 app.get('/healthz', (c) => c.text('ok'))
 
 // Optional, for whoever runs the server. Answers 401 unless PORTFOLIO_MCP_TOKEN is set.
-// Before the static files and the redirect below, or those would answer instead.
+// Before the static files and the app fallback below, or those would answer instead.
 app.route('/mcp/portfolio', portfolio(definition))
 
 app.use('/*', serveStatic({ root: STATIC_ROOT }))
 app.get('*', async (c) => {
   const path = c.req.path
-  if (path !== '/app' && !path.startsWith('/app/')) return c.redirect('/')
+  // Anything else is a real 404, so crawlers asking for a missing file (or a page
+  // that never existed) don't get the homepage back.
+  if (path !== '/app' && !path.startsWith('/app/')) return c.text('Not found', 404)
   try {
     return c.html(await readFile(`${STATIC_ROOT}/app/index.html`, 'utf8'))
   } catch {
